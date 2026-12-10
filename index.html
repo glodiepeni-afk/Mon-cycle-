@@ -18,7 +18,21 @@ main{max-width:760px;margin:auto;padding:16px}.greeting{font-size:14px;color:var
 h2{font-size:17px;margin:3px 0 12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.btn{border:0;border-radius:14px;padding:12px 15px;background:var(--pink);color:#fff;font-weight:700;font-size:14px;cursor:pointer}.btn.secondary{background:var(--pale);color:var(--pink)}.btn.ghost{background:#f7f3fa;color:var(--ink)}.btn:active{transform:scale(.98)}
 input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;margin:5px 0 12px}label{font-size:12px;font-weight:700;color:var(--muted)}
 .calendar-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.dow{font-size:11px;color:var(--muted);padding:6px 0}.day{border:0;background:#fff;border-radius:12px;aspect-ratio:1;color:var(--ink);font-size:12px;position:relative}.day.today{outline:2px solid var(--pink)}.day.period{background:#f8c9dc;color:#7d2852;font-weight:800}.day.fertile{background:#e9e1ff;color:#614b99}.day.ovulation{background:#cbb9f4;color:#38216e;font-weight:800}
-.day.luteal{background:#fdf0cf;color:#8a6d2f}.day.selected{box-shadow:inset 0 0 0 2px var(--pink)}
+.day.luteal{background:#fdf0cf;color:#8a6d2f}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:13px 0}
+.tile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.tile h3{margin:0 0 10px;font-size:15px}
+.tile .btn{margin-top:4px}
+.profile-head{background:linear-gradient(135deg,#b84f83,#d77ca5);color:#fff;border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);margin:13px 0}
+.profile-head .big-avatar{width:54px;height:54px;border-radius:18px;background:#ffffff30;display:grid;place-items:center;font-size:26px;flex-shrink:0}
+.day-detail{margin-top:12px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;font-size:13px;background:#fffbfd}
+.day-detail b{color:var(--pink)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;box-shadow:0 8px 24px #00000040;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+.company-footer{margin:24px 0 6px;padding:18px 14px;border-top:1px solid var(--line);text-align:center}
+.company-name{font-weight:800;font-size:15px;letter-spacing:.4px;color:var(--ink)}
+.company-name .reg{font-size:11px;vertical-align:super;color:var(--pink)}
+.company-addr{font-size:12px;color:var(--muted);margin-top:4px}.day.selected{box-shadow:inset 0 0 0 2px var(--pink)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
 .tabs{overflow-x:auto;position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}.tab{border:0;background:none;color:#927f8b;font-size:11px;display:grid;gap:3px;justify-items:center;padding:4px 10px}.tab strong{font-size:19px}.tab.active{color:var(--pink);font-weight:800}
 .view{display:none}.view.active{display:block}.symptoms{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.sym{border:1px solid var(--line);border-radius:13px;padding:10px;background:#fff;font-size:13px}.sym input{width:auto;margin:0 6px 0 0}
@@ -174,8 +188,8 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
 <div class="notice">*Les dates de règles, d’ovulation et de fertilité sont des estimations basées sur les données saisies. Elles ne sont pas une contraception et ne garantissent pas une grossesse ou son absence.</div>
 </section>
 <section id="calendar" class="view">
-<div class="card"><div class="calendar-head"><button class="btn ghost" onclick="moveMonth(-1)">‹</button><h2 id="monthTitle"></h2><button class="btn ghost" onclick="moveMonth(1)">›</button></div><div class="cal" id="calendarGrid"></div><div class="legend"><span><i class="dot" style="background:#f1a9c7"></i>Règles saisies/prévues</span><span><i class="dot" style="background:#cbb9f4"></i>Ovulation estimée</span><span><i class="dot" style="background:#e9e1ff"></i>Fenêtre fertile estimée</span><span><i class="dot" style="background:#fdf0cf"></i>Phase lutéale</span><span><i class="dot" style="background:#fff;box-shadow:inset 0 0 0 2px var(--pink)"></i>Aujourd'hui</span></div></div>
-<div class="card"><h2>Paramètres du cycle</h2><label>Durée habituelle du cycle (jours)</label><input id="cycleInput" type="number" min="15" max="60" value="28"><label>Durée habituelle des règles (jours)</label><input id="periodInput" type="number" min="1" max="15" value="5"><button class="btn" onclick="saveSettings()">Enregistrer les paramètres</button></div>
+<div class="card"><div class="calendar-head"><button class="btn ghost" onclick="moveMonth(-1)">‹</button><h2 id="monthTitle"></h2><button class="btn ghost" onclick="moveMonth(1)">›</button></div><div class="cal" id="calendarGrid"></div><div class="legend"><span><i class="dot" style="background:#f1a9c7"></i>Règles saisies/prévues</span><span><i class="dot" style="background:#cbb9f4"></i>Ovulation estimée</span><span><i class="dot" style="background:#e9e1ff"></i>Fenêtre fertile estimée</span><span><i class="dot" style="background:#fdf0cf"></i>Phase lutéale</span><span><i class="dot" style="background:#fff;box-shadow:inset 0 0 0 2px var(--pink)"></i>Aujourd'hui</span></div><div id="dayDetail" class="day-detail">Touche une date pour voir les détails du jour (phase, règles, ovulation, ce que tu as noté).</div></div>
+
 </section>
 <section id="log" class="view">
 <div class="card"><h2>＋ Enregistrer une journée</h2><label>Date</label><input id="logDate" type="date"><label>État des règles</label><select id="flow"><option value="none">Pas de règles</option><option value="light">Flux léger</option><option value="medium">Flux moyen</option><option value="heavy">Flux abondant</option></select><label>Symptômes ressentis</label><div class="symptoms" id="symptoms"></div><label>Humeur</label><select id="mood"><option>Bien</option><option>Énergique</option><option>Sensible</option><option>Stressée</option><option>Triste</option><option>Irritable</option><option>Fatiguée</option></select><label>Notes personnelles (facultatif)</label><textarea id="notes" rows="3" placeholder="Comment te sens-tu aujourd'hui ?"></textarea><button class="btn" onclick="saveEntry()">Enregistrer ma journée</button></div>
@@ -254,8 +268,17 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
 </section>
 <section id="profile" class="view">
 <div class="eyebrow">Mon espace</div>
+<div class="profile-head" id="accountLoggedIn" style="display:none">
+ <div class="big-avatar">🌸</div>
+ <div style="flex:1;min-width:0">
+  <div style="font-size:19px;font-weight:800">Bonjour <span id="accountName"></span> !</div>
+  <div style="font-size:13px;opacity:.9">Ton espace personnel est actif sur cet appareil.</div>
+  <div id="learnedCount" style="font-size:12px;color:#ffe3f1;margin-top:4px"></div>
+ </div>
+ <button class="btn" style="background:#ffffff30;color:#fff" onclick="doLogout()">Déconnexion</button>
+</div>
 <div class="card" id="accountLoggedOut">
- <div class="eyebrow">Espace personnel</div><h2>👤 Mon compte</h2>
+ <h2>👤 Mon compte</h2>
  <p class="muted">Crée un compte ou connecte-toi : l’assistant pourra t’appeler par ton prénom et répondre à partir de tes données enregistrées sur cet appareil.</p>
  <div class="row"><button class="btn secondary" id="tabLogin" onclick="accountTab('login')">Se connecter</button><button class="btn ghost" id="tabSignup" onclick="accountTab('signup')">Créer un compte</button></div>
  <div id="formLogin" style="margin-top:10px">
@@ -272,39 +295,58 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
  </div>
  <p id="accountError" class="muted" role="alert"></p>
 </div>
-<div class="card" id="accountLoggedIn" style="display:none">
- <h2>Bonjour <span id="accountName"></span> 🌸</h2>
- <p class="muted">Tu es connectée. L’assistant peut utiliser tes données enregistrées sur cet appareil pour te répondre.</p>
- <p class="muted" id="learnedCount"></p>
- <button class="btn ghost" onclick="doLogout()">Se déconnecter</button>
+<div class="profile-grid">
+ <div class="tile"><h3>🎛️ Paramètres du cycle</h3>
+  <label>Durée habituelle du cycle (jours)</label><input id="cycleInput" type="number" min="15" max="60" value="28">
+  <label>Durée habituelle des règles (jours)</label><input id="periodInput" type="number" min="1" max="15" value="5">
+  <button class="btn" style="width:100%" onclick="saveSettings()">Enregistrer les paramètres</button>
+ </div>
+ <div class="tile"><h3>🔔 Notifications & rappels</h3>
+  <p class="muted">Un rappel quotidien pour noter ta journée, un rappel avant tes règles estimées, et une alerte douce en cas de symptômes intenses ou de retard important.</p>
+  <button class="btn" style="width:100%" onclick="enableNotifications()">Activer les notifications</button>
+ </div>
+ <div class="tile"><h3>🔒 Verrouillage PIN</h3>
+  <div class="muted" id="pinStatus" style="margin-bottom:6px">Aucun code PIN configuré.</div>
+  <label>Code PIN (4 à 8 chiffres) — masque l’écran, ne chiffre pas les données.</label>
+  <input id="pinInput" inputmode="numeric" maxlength="8" placeholder="Code PIN">
+  <div class="row"><button class="btn secondary" onclick="setPin()">Enregistrer</button><button class="btn ghost" onclick="removePin()">Désactiver</button></div>
+ </div>
+ <div class="tile"><h3>💾 Mes données</h3>
+  <p class="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p>
+  <button class="btn secondary" style="width:100%" onclick="exportData()">⬇️ Exporter mes données</button>
+  <button class="btn ghost" style="width:100%;margin-top:8px" onclick="resetData()">Réinitialiser mes données</button>
+ </div>
+ <div class="tile"><h3>🎤 Préférences de l’assistant</h3>
+  <label for="prefTone">Tu ou vous</label>
+  <select id="prefTone" onchange="setPrefs({tone:this.value})"><option value="tu">Tutoiement</option><option value="vous">Vouvoiement</option></select>
+  <label for="prefLength">Longueur des réponses</label>
+  <select id="prefLength" onchange="setPrefs({length:this.value})"><option value="court">Courtes</option><option value="normal">Normales</option><option value="detaille">Détaillées</option></select>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="prefSimple" onchange="setPrefs({simple:this.checked})" style="width:auto"> Langage simple</label>
+  <p class="muted">Tu peux aussi le demander dans le chat : « vouvoie-moi », « réponds plus court ».</p>
+ </div>
+ <div class="tile"><h3>🛟 Support technique</h3>
+  <p class="muted">Identifiant de support : <strong id="supportIdLabel"></strong></p>
+  <label for="supportProblem">Décris ton problème</label>
+  <textarea id="supportProblem" rows="3" maxlength="500" placeholder="Ex. je n’arrive pas à me connecter"></textarea>
+  <button class="btn" style="width:100%" onclick="prepareSupportFromProfile()">Préparer le message</button>
+  <div id="supportPanelHost"></div>
+ </div>
 </div>
-
-<div class="card"><h2>🛟 Support technique</h2>
- <p class="muted">Ton identifiant de support : <strong id="supportIdLabel"></strong></p>
- <label for="supportProblem">Décris ton problème</label>
- <textarea id="supportProblem" rows="3" maxlength="500" placeholder="Ex. je n’arrive pas à me connecter"></textarea>
- <button class="btn" style="width:100%" onclick="prepareSupportFromProfile()">Préparer le message</button>
- <div id="supportPanelHost"></div>
+<div class="card"><h2>💗 Conseils & sécurité</h2>
+ <div class="history-item"><b>Quand demander de l’aide ?</b><div class="muted">Consulte un professionnel de santé en cas de douleur intense ou inhabituelle, saignement très abondant, malaise, fièvre, ou changement qui t’inquiète. En cas de douleur brutale, malaise important ou saignement incontrôlable, cherche une aide médicale urgente.</div></div>
+ <div class="history-item"><b>Confidentialité</b><div class="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil. Les questions posées à l’assistant sont envoyées à un serveur pour être traitées, avec un résumé de ton cycle. L’espace Privé est chiffré et n’est jamais envoyé à l’assistant. Effacer les données du navigateur peut tout supprimer.</div></div>
+ <div class="notice">Mon Cycle est un outil de suivi et d’information, pas un diagnostic médical. Les prédictions peuvent être imprécises, notamment si les cycles sont irréguliers, après un accouchement, pendant l’allaitement ou lors de changements hormonaux.</div>
 </div>
-<div class="card"><h2>🎛️ Préférences de l’assistant</h2>
- <label for="prefTone">Tu ou vous</label>
- <select id="prefTone" onchange="setPrefs({tone:this.value})"><option value="tu">Tutoiement</option><option value="vous">Vouvoiement</option></select>
- <label for="prefLength">Longueur des réponses</label>
- <select id="prefLength" onchange="setPrefs({length:this.value})"><option value="court">Courtes</option><option value="normal">Normales</option><option value="detaille">Détaillées</option></select>
- <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="prefSimple" onchange="setPrefs({simple:this.checked})" style="width:auto"> Langage simple</label>
- <p class="muted">Tu peux aussi le demander directement dans le chat, par exemple « vouvoie-moi » ou « réponds plus court ».</p>
+<div class="company-footer">
+ <div class="company-name">Francis Glodi Company <span class="reg">®</span></div>
+ <div class="company-addr">33 Rue Saint Martin, Nkombo Brazzaville — Congo 🇨🇬</div>
 </div>
-<div class="card"><h2>💗 Conseils & sécurité</h2><p class="muted">Note les changements que tu observes, repose-toi si tu en ressens le besoin et choisis les conseils qui te conviennent. Chaque corps est différent.</p><div class="history-item"><b>Quand demander de l’aide ?</b><div class="muted">Consulte un professionnel de santé en cas de douleur intense ou inhabituelle, saignement très abondant, malaise, fièvre, ou changement qui t’inquiète. En cas de douleur brutale, malaise important ou saignement incontrôlable, cherche une aide médicale urgente.</div></div><div class="history-item"><b>Confidentialité Tes données restent dans le stockage de ce navigateur, sur cet appareil. Les questions posées à l’assistant sont envoyées à un serveur pour être traitées, avec un résumé de ton cycle. L’espace Privé est chiffré et n’est jamais envoyé à l’assistant. Effacer les données du navigateur peut tout supprimer.</div></div>
-<div class="history-item"><b>🔔 Rappels</b><div class="muted">Les rappels sont vérifiés lorsque tu ouvres l’application. Le navigateur ne garantit pas les notifications si l’application est fermée.</div><button class="btn secondary" onclick="enableNotifications()">Activer les notifications</button></div>
-<div class="history-item"><b>🔐 Verrouillage par code PIN</b><div class="muted" id="pinStatus">Aucun code PIN configuré.</div><label>Créer ou modifier un code PIN (4 à 8 chiffres). Le PIN masque l’écran, mais ne chiffre pas les données stockées sur cet appareil.</label><input id="pinInput" inputmode="numeric" maxlength="8" placeholder="Code PIN"><button class="btn secondary" onclick="setPin()">Enregistrer le code PIN</button> <button class="btn ghost" onclick="removePin()">Désactiver le PIN</button></div>
-<button class="btn secondary" onclick="exportData()">Exporter mes données</button> <button class="btn ghost" onclick="resetData()">Réinitialiser mes données</button></div>
-<div class="notice">Mon Cycle est un outil de suivi et d’information, pas un diagnostic médical. Les prédictions peuvent être imprécises, notamment si les cycles sont irréguliers, après un accouchement, pendant l’allaitement ou lors de changements hormonaux.</div>
 </section>
 </main>
 <nav class="tabs"><button class="tab active" data-view="home" onclick="show('home')"><strong>⌂</strong>Accueil</button><button class="tab" data-view="calendar" onclick="show('calendar')"><strong>▦</strong>Calendrier</button><button class="tab" data-view="log" onclick="show('log')"><strong>＋</strong>Journal</button><button class="tab" data-view="insights" onclick="show('insights')"><strong>♡</strong>Stats</button><button class="tab" data-view="diary" onclick="show('diary')"><strong>🔒</strong>Intime</button><button class="tab" data-view="assistant" onclick="show('assistant')"><strong>✧</strong>Assistant</button><button class="tab" data-view="private" onclick="show('private')"><strong>◉</strong>Privé</button>
 <button class="tab" data-view="profile" onclick="show('profile')"><strong>☺</strong>Profil</button></nav>
 <script>
-const KEY='mon-cycle-v1', symptomsList=['Crampes','Mal de tête','Fatigue','Ballonnements','Seins sensibles','Acné','Mal de dos','Nausées','Envies alimentaires','Troubles du sommeil'];
+const KEY='mon-cycle-v1', symptomsList=['Crampes','Mal de tête','Fatigue','Ballonnements','Seins sensibles','Acné','Mal de dos','Nausées','Envies alimentaires','Troubles du sommeil','Douleurs intenses','Saignements abondants'];
 let data; try{data=JSON.parse(localStorage.getItem(KEY)||'{"cycle":28,"period":5,"entries":[]}');}catch(e){data={cycle:28,period:5,entries:[]};} if(!data||!Array.isArray(data.entries)){data={cycle:28,period:5,entries:[]};} data.cycle=Number(data.cycle)||28;data.period=Number(data.period)||5;data.entries=data.entries.filter(e=>e&&typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)); let shown=new Date(), selectedDate=null;
 const $=id=>document.getElementById(id), iso=d=>{let x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10)}, add=(d,n)=>{let x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)}, diff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000);
 function save(){localStorage.setItem(KEY,JSON.stringify(data))}
@@ -313,12 +355,34 @@ function lastStart(){let s=starts().filter(d=>d<=iso(new Date()));return s[s.len
 function show(v){try{if(v!=='private'&&encUnlocked)encLock()}catch(e){}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='calendar')renderCalendar();if(v==='insights')renderStats();if(v==='log')renderEntries();if(v==='diary'&&!diaryUnlocked)diaryRenderLock();window.scrollTo(0,0)}
 function phaseInfo(){let last=lastStart();if(!last)return null;let elapsed=Math.max(0,diff(last,iso(new Date()))),cycles=Math.floor(elapsed/data.cycle),currentStart=add(last,cycles*data.cycle),day=(elapsed%data.cycle)+1,next=add(currentStart,data.cycle);return {last:currentStart,day,next,ov:add(currentStart,Math.max(1,data.cycle-14)),fertileStart:add(currentStart,Math.max(1,data.cycle-19)),fertileEnd:add(currentStart,Math.max(1,data.cycle-12))}}
 function renderHome(){let p=phaseInfo();$('cycleLengthPill').textContent='Cycle : '+data.cycle+' jours';$('periodLengthPill').textContent='Règles : '+data.period+' jours';$('avgCycle').textContent=data.cycle+' j';$('avgPeriod').textContent=data.period+' j';if(!p){$('phaseLabel').textContent='Bienvenue';$('cycleStatus').textContent='Ton espace à toi';$('cycleHint').textContent='Ajoute la date de début de tes dernières règles dans le journal pour commencer.';$('nextDays').textContent='—';$('cycleDay').textContent='—'}else{$('phaseLabel').textContent=p.day<=data.period?'Période estimée des règles':'Suivi de ton cycle';$('cycleStatus').textContent='Jour '+p.day;$('cycleHint').textContent='Prochaines règles estimées autour du '+new Date(p.next+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'.';$('nextDays').textContent=Math.max(0,diff(iso(new Date()),p.next));$('cycleDay').textContent=p.day+' / '+data.cycle} $('miniCalendar').textContent=new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'})+' · consulte ton calendrier pour voir les jours estimés.'}
-function renderCalendar(){let y=shown.getFullYear(),m=shown.getMonth();$('monthTitle').textContent=new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),html=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div></div>';let p=phaseInfo(),startsList=starts(),monthEnd=iso(new Date(y,m+1,0)),projStarts=[...startsList];if(p){let s=p.last,guard=0;while(guard++<12&&diff(s,monthEnd)<=0){if(!projStarts.includes(s))projStarts.push(s);s=add(s,data.cycle)}}const ovOff=Math.max(1,data.cycle-14),fsOff=Math.max(1,data.cycle-19),feOff=Math.max(1,data.cycle-12);const markDay=date=>{for(const s of projStarts){const dd=diff(s,date);if(dd>=0&&dd<data.period)return ' period'}for(const s of projStarts){const dd=diff(s,date);if(dd<0||dd>=data.cycle)continue;if(dd===ovOff)return ' ovulation';if(dd>=fsOff&&dd<=feOff)return ' fertile';if(dd>feOff)return ' luteal'}return ''};for(let d=1;d<=days;d++){let date=iso(new Date(y,m,d)),cls='day';if(date===iso(new Date()))cls+=' today';if(date===selectedDate)cls+=' selected';cls+=markDay(date);html+=`<button class="${cls}" onclick="selectDay('${date}')">${d}</button>`}$('calendarGrid').innerHTML=html;$('cycleInput').value=data.cycle;$('periodInput').value=data.period}
+function renderCalendar(){let y=shown.getFullYear(),m=shown.getMonth();$('monthTitle').textContent=new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),html=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div></div>';for(let d=1;d<=days;d++){let date=iso(new Date(y,m,d)),cls='day';if(date===iso(new Date()))cls+=' today';if(date===selectedDate)cls+=' selected';const ph=phaseOfDay(date);if(ph)cls+=' '+ph;html+=`<button class="${cls}" onclick="selectDay('${date}')">${d}</button>`}$('calendarGrid').innerHTML=html;$('cycleInput').value=data.cycle;$('periodInput').value=data.period}
 function moveMonth(n){shown.setMonth(shown.getMonth()+n);renderCalendar()}
-function selectDay(d){selectedDate=d;$('logDate').value=d;show('log')}
-function saveSettings(){let c=Number($('cycleInput').value),p=Number($('periodInput').value);if(c<15||c>60||p<1||p>15||p>=c){alert('Vérifie les durées : cycle 15–60 jours et règles 1–15 jours, plus courtes que le cycle.');return}data.cycle=c;data.period=p;save();renderCalendar();renderHome();alert('Paramètres enregistrés.')}
+function selectDay(d){selectedDate=d;renderCalendar();renderDayDetail(d)}
+function gotoLog(d){selectedDate=d;$('logDate').value=d;show('log')}
+function phaseOfDay(date){
+ const p=phaseInfo(),sl=starts();
+ const ovOff=Math.max(1,data.cycle-14),fsOff=Math.max(1,data.cycle-19),feOff=Math.max(1,data.cycle-12);
+ const cands=sl.slice();
+ if(p){let s=p.last,guard=0;while(guard++<24){cands.push(s);s=add(s,data.cycle)}}
+ for(const s of cands){const dd=diff(s,date);if(dd>=0&&dd<data.period)return 'period'}
+ for(const s of cands){const dd=diff(s,date);if(dd<0||dd>=data.cycle)continue;if(dd===ovOff)return 'ovulation';if(dd>=fsOff&&dd<=feOff)return 'fertile';if(dd>feOff)return 'luteal'}
+ return null;
+}
+function renderDayDetail(d){
+ const root=$('dayDetail');if(!root)return;
+ const entry=data.entries.filter(e=>e.date===d)[0],ph=phaseOfDay(d),p=phaseInfo();
+ const labels={period:'🌸 Jour de règles (saisi ou estimé)',ovulation:'🥚 Ovulation estimée',fertile:'💜 Fenêtre fertile estimée',luteal:'🌙 Phase lutéale'};
+ let html='<b>'+new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</b>';
+ if(p&&d===iso(new Date()))html+=' — jour '+p.day+' de ton cycle';
+ if(ph)html+='<div class="muted">'+labels[ph]+'</div>';
+ if(!ph&&!entry)html+='<div class="muted">Aucun évènement estimé ce jour-là.</div>';
+ if(entry){html+='<div class="muted">'+(entry.flow==='none'?'Pas de règles':'Règles : '+({light:'flux léger',medium:'flux moyen',heavy:'flux abondant'}[entry.flow]))+(entry.mood?' · humeur : '+entry.mood:'')+(entry.symptoms&&entry.symptoms.length?' · '+entry.symptoms.join(', '):'')+(entry.notes?' · « '+escapeHtml(entry.notes)+' »':'')+'</div>'}
+ html+='<div class="row" style="margin-top:10px"><button class="btn secondary" onclick="gotoLog(\''+d+'\')">✏️ Noter cette journée</button></div>';
+ root.innerHTML=html;
+}
+function saveSettings(){let c=Number($('cycleInput').value),p=Number($('periodInput').value);if(c<15||c>60||p<1||p>15||p>=c){alert('Vérifie les durées : cycle 15–60 jours et règles 1–15 jours, plus courtes que le cycle.');return}data.cycle=c;data.period=p;save();renderCalendar();renderHome();renderStats();toast('Paramètres enregistrés ✅')}
 function renderSymptomOptions(){ $('symptoms').innerHTML=symptomsList.map((s,i)=>`<label class="sym"><input type="checkbox" value="${s}" id="s${i}">${s}</label>`).join('')}
-function saveEntry(){let date=$('logDate').value,flow=$('flow').value;if(!date){alert('Choisis une date.');return}let sy=symptomsList.filter((s,i)=>$('s'+i).checked),entry={date,flow,symptoms:sy,mood:$('mood').value,notes:$('notes').value.trim()};data.entries=data.entries.filter(e=>e.date!==date);data.entries.push(entry);data.entries.sort((a,b)=>a.date.localeCompare(b.date));save();renderEntries();renderHome();renderStats();alert('Ta journée a été enregistrée.');}
+function saveEntry(){let date=$('logDate').value,flow=$('flow').value;if(!date){alert('Choisis une date.');return}let sy=symptomsList.filter((s,i)=>$('s'+i).checked),entry={date,flow,symptoms:sy,mood:$('mood').value,notes:$('notes').value.trim()};data.entries=data.entries.filter(e=>e.date!==date);data.entries.push(entry);data.entries.sort((a,b)=>a.date.localeCompare(b.date));save();renderEntries();renderHome();renderStats();resetLogForm();show('home');toast('Ta journée a été enregistrée 🌸');checkEntryAlert(entry);}
 function renderEntries(){let arr=[...data.entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);$('recentEntries').innerHTML=arr.length?arr.map(e=>`<div class="history-item"><b>${new Date(e.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</b><div class="muted">${e.flow==='none'?'Pas de règles':'Règles : '+({light:'flux léger',medium:'flux moyen',heavy:'flux abondant'}[e.flow])} · ${e.mood}</div><div class="muted">${e.symptoms.join(', ')||'Aucun symptôme noté'} ${e.notes?'· '+escapeHtml(e.notes):''}</div></div>`).join(''):'Aucune entrée pour le moment.'}
 function renderStats(){let s=starts(),allIntervals=s.slice(1).map((d,i)=>diff(s[i],d)),intervals=allIntervals.filter(v=>v>=15&&v<=60);$('statCycles').textContent=intervals.length;$('statEntries').textContent=data.entries.length;$('statCycle').textContent=data.cycle+' j';$('statPeriod').textContent=data.period+' j';$('statText').textContent=intervals.length?'Durée moyenne des cycles exploitables : '+Math.round(intervals.reduce((a,b)=>a+b,0)/intervals.length)+' jours.':'Enregistre plusieurs débuts de règles pour observer les tendances.';let recent=intervals.slice(-6),max=Math.max(35,...recent),min=15;$('cycleChart').innerHTML=recent.length?recent.map(v=>`<div class="bar" style="height:${Math.max(8,Math.min(100,(v-min)/(max-min)*100))}%"><small>${v}j</small></div>`).join(''):'<span class="muted">Pas encore assez de données pour afficher un graphique.</span>';$('regularity').textContent=recent.length>=2?(Math.max(...recent)-Math.min(...recent)<=7?'Les durées enregistrées sont assez proches.':'Les durées varient dans les données. Si cela t’inquiète, demande un avis médical.'):'Le graphique apparaîtra après plusieurs débuts de règles enregistrés.'}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -460,8 +524,14 @@ function initChatInput(){
  field.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendQuestion();}});
  field.addEventListener('input',()=>{field.style.height='48px';field.style.height=Math.min(field.scrollHeight,112)+'px';});
 }
-async function enableNotifications(){if(!('Notification' in window)){alert('Notifications non prises en charge par ce navigateur.');return}let p=await Notification.requestPermission();if(p==='granted'){new Notification('Mon Cycle 🌸',{body:'Les notifications sont activées. Les rappels sont vérifiés à chaque ouverture de l’application.'});checkCycleReminder();alert('Notifications autorisées. Important : le navigateur ne peut pas garantir un rappel si l’application est fermée.')}else alert('Autorisation non accordée.')}
+async function enableNotifications(){if(!('Notification' in window)){alert('Notifications non prises en charge par ce navigateur.');return}let p=await Notification.requestPermission();if(p==='granted'){new Notification('Mon Cycle 🌸',{body:'Les notifications sont activées : rappel quotidien, rappel avant tes règles estimées et alertes en cas de journée difficile.'});checkCycleReminder();checkDailyLogReminder();checkLateAlert();alert('Notifications autorisées. Important : le navigateur ne peut pas garantir un rappel si l’application est fermée.')}else alert('Autorisation non accordée.')}
 function checkCycleReminder(){if(!('Notification' in window)||Notification.permission!=='granted')return;let p=phaseInfo();if(!p)return;let days=diff(iso(new Date()),p.next),key='mon-cycle-reminder-'+p.next;if(days>=0&&days<=2&&!localStorage.getItem(key)){new Notification('Mon Cycle 🌸',{body:days===0?'Tes règles sont estimées aujourd’hui.':'Tes règles sont estimées dans '+days+' jour(s). Cette date reste approximative.'});localStorage.setItem(key,'1')}}
+function checkDailyLogReminder(){if(!('Notification' in window)||Notification.permission!=='granted')return;const today=iso(new Date()),key='mon-cycle-daily-'+today;if(localStorage.getItem(key))return;localStorage.setItem(key,'1');new Notification('Mon Cycle 🌸',{body:'Petit rappel du jour : note tes règles, ton humeur ou tes symptômes dans le Journal pour suivre ton cycle 💗'})}
+function checkLateAlert(){if(!('Notification' in window)||Notification.permission!=='granted')return;const ls=lastStart();if(!ls)return;const late=diff(ls,iso(new Date()))-data.cycle;if(late>=7){const key='mon-cycle-late-'+ls;if(!localStorage.getItem(key)){localStorage.setItem(key,'1');new Notification('Mon Cycle 🌸 — retard de règles',{body:'Tes dernières règles enregistrées datent d’il y a '+diff(ls,iso(new Date()))+' jours, soit environ '+late+' jours de plus que ton cycle habituel ('+data.cycle+' jours). Un décalage arrive (stress, fatigue, voyage). Si une grossesse est possible, un test peut t’informer ; si cela se répète, un avis médical est utile.'})}}}
+function checkEntryAlert(entry){if(!('Notification' in window)||Notification.permission!=='granted')return;if(!entry)return;const severe=(entry.symptoms||[]).some(s=>/intense|abondant/i.test(s));const down=(entry.mood==='Triste'||entry.mood==='Irritable')&&(entry.symptoms||[]).length>=3;if(severe||down){new Notification('Mon Cycle 🌸 — prends soin de toi',{body:'Tu as noté une journée difficile. Repose-toi, hydrate-toi et mets une bouillotte si besoin. Si la douleur est intense, nouvelle ou invalidante, consulte un professionnel de santé 💗'})}}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},2600)}
+function resetLogForm(){$('logDate').value=iso(new Date());$('flow').value='none';document.querySelectorAll('#symptoms input').forEach(c=>c.checked=false);$('mood').selectedIndex=0;$('notes').value=''}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkCycleReminder();checkDailyLogReminder();checkLateAlert()}});
 
 // Journal intime : chiffrement AES-GCM avec clé dérivée du code secret
 const DIARY_KEY='mon-cycle-private-diary-v1';let diaryUnlocked=false,diaryPages=[];
@@ -521,7 +591,7 @@ function openConversationInner(){
 function closeConversation(){const overlay=$('conversationOverlay');if(!overlay)return;overlay.classList.remove('open');overlay.style.display='none';overlay.setAttribute('aria-hidden','true');document.body.classList.remove('conversation-open');}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('conversationOverlay')?.classList.contains('open'))closeConversation();});
 $('conversationOverlay')?.addEventListener('click',e=>{if(e.target===$('conversationOverlay'))closeConversation();});
-selectedDate=iso(new Date());$('logDate').value=iso(new Date());initChatInput();updatePinStatus();renderSymptomOptions();renderHome();renderEntries();renderStats();checkPinAccess();checkCycleReminder();refreshAccountUI();
+selectedDate=iso(new Date());$('logDate').value=iso(new Date());initChatInput();updatePinStatus();renderSymptomOptions();renderHome();renderEntries();renderStats();checkPinAccess();checkCycleReminder();checkDailyLogReminder();checkLateAlert();refreshAccountUI();setInterval(()=>{checkCycleReminder();checkDailyLogReminder();checkLateAlert()},3600000);
 $('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')unlockApp()});
 
 
@@ -963,11 +1033,12 @@ function appAnswer(t,raw,name){
   return `Ton calendrier affiche le mois avec les couleurs : rose pour tes règles (saisies et estimées), violet pour l’ovulation estimée (le ${fmtDate(p2.ov)}), lavande pour ta fenêtre fertile (${fmtDate(p2.fertileStart)} – ${fmtDate(p2.fertileEnd)}), jaune pâle pour la phase lutéale, et un contour rose pour aujourd’hui. Navigue de mois en mois avec les flèches ‹ ›.`;
  }
  if(/retard/.test(t)){
-  const p3=phaseInfo();
-  if(!p3)return 'Je n’ai pas encore de date de règles enregistrée pour évaluer un retard. Ajoute-la dans le Journal et je pourrai te dire où tu en es.';
-  const late=diff(p3.next,iso(new Date()));
-  if(late>0)return `Tes règles étaient estimées le ${fmtDate(p3.next)} : cela fait ${late} jour${late>1?'s':''} de retard estimé. Un décalage de quelques jours est fréquent (stress, fatigue, voyage). Si une grossesse est possible, un test permet de vérifier ; si les retards se répètent, un avis médical est utile.`;
-  return `Tes règles sont estimées le ${fmtDate(p3.next)}, donc pas de retard estimé pour le moment. Ce sont des estimations basées sur ton cycle de ${data.cycle} jours.`;
+  const p3=phaseInfo(),ls=lastStart();
+  if(!ls)return 'Je n’ai pas encore de date de règles enregistrée pour évaluer un retard. Ajoute-la dans le Journal et je pourrai te dire où tu en es.';
+  const since=diff(ls,iso(new Date())),late=since-data.cycle;
+  if(late>0)return `Tes dernières règles enregistrées datent du ${fmtDate(ls)} (il y a ${since} jours), soit environ ${late} jour${late>1?'s':''} de plus que ton cycle habituel de ${data.cycle} jours. Un décalage est fréquent (stress, fatigue, voyage). Si une grossesse est possible, un test permet de vérifier ; si les retards se répètent, un avis médical est utile.`;
+  if(p3)return `Tes règles sont estimées le ${fmtDate(p3.next)} (tu es au jour ${p3.day} de ton cycle), donc pas de retard estimé pour le moment. Ce sont des estimations basées sur ton cycle de ${data.cycle} jours.`;
+  return `Tes dernières règles enregistrées datent du ${fmtDate(ls)} : pas de retard estimé pour le moment.`;
  }
  if(/\b(note|notes|ecrit|notee?)\b.*\b(le|du)\b/.test(t)){
   const ds=extractDates(raw);

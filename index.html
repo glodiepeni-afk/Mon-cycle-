@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#a94778"><meta name="description" content="Mon Cycle — suivi personnel du cycle menstruel, version 8.1.">
+<meta name="theme-color" content="#a94778"><meta name="description" content="Mon Cycle — suivi personnel du cycle menstruel, version 8.2.">
 
 <title>Mon Cycle 🌸 — Version 8</title>
 <style>
@@ -679,7 +679,7 @@ function closeConversation(){const overlay=$('conversationOverlay');if(!overlay)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('conversationOverlay')?.classList.contains('open'))closeConversation();});
 
 /* ===== Appareil & mises à jour ===== */
-const APP_VERSION='8.1.0',DEVICE_KEY='mon-cycle-device-v1';
+const APP_VERSION='8.2.0',DEVICE_KEY='mon-cycle-device-v1';
 function getDevice(){let d;try{d=JSON.parse(localStorage.getItem(DEVICE_KEY)||'null')}catch(e){d=null}if(!d||!d.id){d={id:'MC-'+Math.random().toString(36).slice(2,8).toUpperCase()+Date.now().toString(36).slice(-4).toUpperCase(),created:new Date().toISOString(),launches:0}}return d}
 function bumpDevice(){try{const d=getDevice();d.launches=(d.launches||0)+1;d.lastSeen=new Date().toISOString();d.version=APP_VERSION;localStorage.setItem(DEVICE_KEY,JSON.stringify(d));const el=$('devInfoLabel');if(el)el.textContent='version '+APP_VERSION+' · appareil '+d.id}catch(e){}}
 function versionLt(a,b){const p=String(a||'').split('.').map(n=>parseInt(n,10)||0),q=String(b||'').split('.').map(n=>parseInt(n,10)||0);for(let i=0;i<Math.max(p.length,q.length);i++){const x=p[i]||0,y=q[i]||0;if(x<y)return true;if(x>y)return false}return false}
@@ -695,6 +695,7 @@ async function checkForUpdate(){
  try{
   const r=await fetch('update-manifest.json',{cache:'no-store'});if(!r.ok)return;
   const m=await r.json();if(!m||typeof m.version!=='string')return;
+  if(typeof m.accountApi==='string'&&/^https?:\/\//.test(m.accountApi)){try{localStorage.setItem('mon-cycle-account-api',m.accountApi)}catch(e){}}
   if(m.announce)showAnnounce(String(m.announce),m.announceId||m.version);
   if(versionLt(APP_VERSION,m.version)){
    if(m.force&&m.minVersion&&versionLt(APP_VERSION,m.minVersion))showForceBlock(m);
@@ -1021,7 +1022,8 @@ async function askAssistant(q){
 
 /* ===== Compte (serveur de comptes ; session gardée sur cet appareil) ===== */
 function sessionKey(){return 'mon-cycle-session-v2'}
-function accountApi(){return '/.netlify/functions/accounts'}
+const ACCOUNT_API_DEFAULT='/.netlify/functions/accounts';
+function accountApi(){try{const u=localStorage.getItem('mon-cycle-account-api');if(u&&/^https?:\/\//.test(u))return u.replace(/\/+$/,'')+'/accounts'}catch(e){}return ACCOUNT_API_DEFAULT}
 function getSession(){try{return JSON.parse(localStorage.getItem(sessionKey())||'null')}catch(e){return null}}
 function currentUser(){const s=getSession();return s?s.username:null}
 function currentName(){const s=getSession();return s?s.name:null}

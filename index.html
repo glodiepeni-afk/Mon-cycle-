@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#a94778"><meta name="description" content="Mon Cycle — suivi personnel du cycle menstruel, version 8.">
+<meta name="theme-color" content="#a94778"><meta name="description" content="Mon Cycle — suivi personnel du cycle menstruel, version 8.1.">
 
 <title>Mon Cycle 🌸 — Version 8</title>
 <style>
@@ -330,6 +330,8 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
  </div>
  <div class="tile"><h3>🛟 Support technique</h3>
   <p class="muted">Identifiant de support : <strong id="supportIdLabel"></strong></p>
+  <div class="muted" id="devInfoLabel" style="margin-bottom:6px"></div>
+  <button class="btn ghost" style="width:100%" onclick="exportDeviceReport()">📤 Générer le rapport d'appareil</button>
   <label for="supportProblem">Décris ton problème</label>
   <textarea id="supportProblem" rows="3" maxlength="500" placeholder="Ex. je n’arrive pas à me connecter"></textarea>
   <button class="btn" style="width:100%" onclick="prepareSupportFromProfile()">Préparer le message</button>
@@ -675,8 +677,34 @@ function openConversationInner(){
 }
 function closeConversation(){const overlay=$('conversationOverlay');if(!overlay)return;overlay.classList.remove('open');overlay.style.display='none';overlay.setAttribute('aria-hidden','true');document.body.classList.remove('conversation-open');}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('conversationOverlay')?.classList.contains('open'))closeConversation();});
+
+/* ===== Appareil & mises à jour ===== */
+const APP_VERSION='8.1.0',DEVICE_KEY='mon-cycle-device-v1';
+function getDevice(){let d;try{d=JSON.parse(localStorage.getItem(DEVICE_KEY)||'null')}catch(e){d=null}if(!d||!d.id){d={id:'MC-'+Math.random().toString(36).slice(2,8).toUpperCase()+Date.now().toString(36).slice(-4).toUpperCase(),created:new Date().toISOString(),launches:0}}return d}
+function bumpDevice(){try{const d=getDevice();d.launches=(d.launches||0)+1;d.lastSeen=new Date().toISOString();d.version=APP_VERSION;localStorage.setItem(DEVICE_KEY,JSON.stringify(d));const el=$('devInfoLabel');if(el)el.textContent='version '+APP_VERSION+' · appareil '+d.id}catch(e){}}
+function versionLt(a,b){const p=String(a||'').split('.').map(n=>parseInt(n,10)||0),q=String(b||'').split('.').map(n=>parseInt(n,10)||0);for(let i=0;i<Math.max(p.length,q.length);i++){const x=p[i]||0,y=q[i]||0;if(x<y)return true;if(x>y)return false}return false}
+function removeUpdateUi(){['mcUpdateBanner','mcForceBlock'].forEach(id=>{const el=$(id);if(el)el.remove()})}
+function applyUpdate(){try{if(window.caches&&caches.keys){caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{}).then(()=>{location.href=location.pathname+'?v='+Date.now()})}else{location.href=location.pathname+'?v='+Date.now()}}catch(e){try{location.reload()}catch(x){}}}
+function showUpdateBanner(m){removeUpdateUi();const b=document.createElement('div');b.id='mcUpdateBanner';b.style.cssText='position:sticky;top:0;z-index:60;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#7d2d5a,#a94778);color:#fff;padding:10px 14px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.2)';b.innerHTML='<b>🚀 Mise à jour '+escapeHtml(m.version)+' disponible</b><span style="opacity:.92;flex:1;min-width:180px">'+escapeHtml(m.notes||'Nouvelles améliorations de l\'application.')+'</span><button class="btn" id="mcUpdateBtn">Mettre à jour</button><button class="btn" style="background:#ffffff30" id="mcUpdateClose">Plus tard</button>';document.body.insertBefore(b,document.body.firstChild);$('mcUpdateBtn').onclick=applyUpdate;$('mcUpdateClose').onclick=()=>b.remove()}
+function showForceBlock(m){removeUpdateUi();const o=document.createElement('div');o.id='mcForceBlock';o.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(45,26,36,.95);color:#fff;display:grid;place-items:center;padding:24px;text-align:center';o.innerHTML='<div style="max-width:420px"><div style="font-size:40px">🚀</div><h2 style="margin:8px 0">Mise à jour requise</h2><p style="opacity:.9;font-size:14px">'+escapeHtml(m.notes||'Une mise à jour importante est nécessaire pour continuer à utiliser Mon Cycle.')+'</p><button class="btn" id="mcForceBtn">Mettre à jour maintenant</button></div>';document.body.insertBefore(o,document.body.firstChild);$('mcForceBtn').onclick=applyUpdate}
+function showAnnounce(text,id){try{if(id&&sessionStorage.getItem('mc-announce-'+id))return}catch(e){}const n=document.createElement('div');n.id='mcAnnounce';n.style.cssText='position:sticky;top:0;z-index:59;background:#fdf3d7;color:#7a5a10;border-bottom:1px solid #eedb9e;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center';n.innerHTML='<span style="flex:1">📣 '+escapeHtml(text)+'</span><button class="btn" style="background:#fff;color:#7a5a10;padding:4px 10px" id="mcAnnounceClose">OK</button>';document.body.insertBefore(n,document.body.firstChild);$('mcAnnounceClose').onclick=()=>{try{if(id)sessionStorage.setItem('mc-announce-'+id,'1')}catch(e){}n.remove()}}
+function deviceReport(){const d=getDevice();return{type:'mon-cycle-device-report',reportVersion:1,deviceId:d.id,appVersion:APP_VERSION,launches:d.launches||0,firstSeen:d.created||null,lastSeen:new Date().toISOString(),userAgent:navigator.userAgent,language:navigator.language,platform:navigator.platform||''}}
+async function sendDeviceReport(url){try{const t=Date.now(),last=parseInt(localStorage.getItem('mon-cycle-report-last')||'0',10);if(t-last<43200000)return;localStorage.setItem('mon-cycle-report-last',String(t));await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(deviceReport()),keepalive:true})}catch(e){}}
+function exportDeviceReport(){const r=deviceReport(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.download='mon-cycle-appareil-'+r.deviceId+'.json';a.click();URL.revokeObjectURL(a.href);toast('Rapport d\'appareil généré 📤')}
+async function checkForUpdate(){
+ try{
+  const r=await fetch('update-manifest.json',{cache:'no-store'});if(!r.ok)return;
+  const m=await r.json();if(!m||typeof m.version!=='string')return;
+  if(m.announce)showAnnounce(String(m.announce),m.announceId||m.version);
+  if(versionLt(APP_VERSION,m.version)){
+   if(m.force&&m.minVersion&&versionLt(APP_VERSION,m.minVersion))showForceBlock(m);
+   else showUpdateBanner(m);
+  }
+  if(typeof m.reportUrl==='string'&&/^https?:\/\//.test(m.reportUrl))sendDeviceReport(m.reportUrl);
+ }catch(e){}
+}
 $('conversationOverlay')?.addEventListener('click',e=>{if(e.target===$('conversationOverlay'))closeConversation();});
-selectedDate=iso(new Date());$('logDate').value=iso(new Date());initChatInput();updatePinStatus();renderSymptomOptions();renderHome();renderEntries();renderStats();checkPinAccess();checkCycleReminder();checkDailyLogReminder();checkLateAlert();refreshAccountUI();setInterval(()=>{checkCycleReminder();checkDailyLogReminder();checkLateAlert()},3600000);
+selectedDate=iso(new Date());$('logDate').value=iso(new Date());initChatInput();updatePinStatus();renderSymptomOptions();renderHome();renderEntries();renderStats();checkPinAccess();checkCycleReminder();checkDailyLogReminder();checkLateAlert();refreshAccountUI();bumpDevice();checkForUpdate();setInterval(()=>{checkCycleReminder();checkDailyLogReminder();checkLateAlert()},3600000);
 $('unlockPin').addEventListener('keydown',e=>{if(e.key==='Enter')unlockApp()});
 
 

@@ -23,6 +23,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 .tile{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
 .tile h3{margin:0 0 10px;font-size:15px}
 .tile .btn{margin-top:4px}
+.tile.support-tile{background:linear-gradient(135deg,#fffaf0,#fff3d6);border-color:#f0c96e}
 .profile-head{background:linear-gradient(135deg,#b84f83,#d77ca5);color:#fff;border-radius:22px;padding:18px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);margin:13px 0}
 .profile-head .big-avatar{width:54px;height:54px;border-radius:18px;background:#ffffff30;display:grid;place-items:center;font-size:26px;flex-shrink:0}
 .day-detail{margin-top:12px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;font-size:13px;background:#fffbfd}
@@ -334,6 +335,21 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
   <button class="btn" style="width:100%" onclick="prepareSupportFromProfile()">Préparer le message</button>
   <div id="supportPanelHost"></div>
  </div>
+ <div class="tile support-tile"><h3>💛 Soutenir le développeur</h3>
+  <p class="muted">Mon Cycle est développé avec ❤️ par Francis Glodi. Un don via Mobile Money (MTN MoMo) encourage les mises à jour et les nouvelles fonctionnalités. Merci pour ton soutien !</p>
+  <label for="donAmount">Montant du don (FCFA)</label>
+  <select id="donAmount" onchange="updateDonLink()">
+   <option value="500">500 FCFA</option>
+   <option value="1000" selected>1 000 FCFA</option>
+   <option value="2000">2 000 FCFA</option>
+   <option value="5000">5 000 FCFA</option>
+   <option value="10000">10 000 FCFA</option>
+  </select>
+  <a id="donUssdLink" class="btn" style="width:100%;display:block;text-align:center;margin-top:8px;text-decoration:none" href="tel:*154*6*979586*1000%23" onclick="return donTap()">📱 Payer par Mobile Money</a>
+  <div class="muted" style="margin-top:10px;font-size:13px">Numéro Mobile Money : <strong>065&nbsp;06&nbsp;06&nbsp;11</strong></div>
+  <button class="btn ghost" style="width:100%;margin-top:6px" onclick="copyDonNumber()">📋 Copier le numéro</button>
+  <p class="muted" style="margin-top:8px;font-size:12px">Le bouton de paiement ouvre ton clavier d'appel avec le code USSD prérempli — appuie sur appeler pour valider sur MTN MoMo.</p>
+ </div>
 </div>
 <div class="card"><h2>💗 Conseils & sécurité</h2>
  <div class="history-item"><b>Quand demander de l’aide ?</b><div class="muted">Consulte un professionnel de santé en cas de douleur intense ou inhabituelle, saignement très abondant, malaise, fièvre, ou changement qui t’inquiète. En cas de douleur brutale, malaise important ou saignement incontrôlable, cherche une aide médicale urgente.</div></div>
@@ -434,6 +450,37 @@ function resetEncCode(){
  encUnlocked=false;encEntries=[];encPin=null;
  encLock();
  alert('Espace privé réinitialisé. Tu peux créer un nouveau code, mais les anciennes entrées ont été effacées.');
+}
+
+const DON_NUMBER='065060611', DON_USSD_BASE='*154*6*979586*';
+function donUssd(amount){return DON_USSD_BASE+amount+'#'}
+function updateDonLink(){
+ const sel=$('donAmount');const link=$('donUssdLink');
+ if(!sel||!link)return;
+ const amount=(parseInt(sel.value,10)||1000);
+ link.href='tel:'+donUssd(amount).replace(/#/g,'%23');
+}
+function donTap(){
+ updateDonLink();
+ const link=$('donUssdLink');
+ if(link&&link.href&&link.href.startsWith('tel:'))return true;
+ const amount=parseInt($('donAmount')&&$('donAmount').value,10)||1000;
+ alert('Pour payer, compose sur ton téléphone : '+donUssd(amount)+' (MTN MoMo) ou envoie le montant au '+DON_NUMBER+'.');
+ return false;
+}
+function copyDonNumber(){
+ const done=()=>alert('Numéro Mobile Money copié : '+DON_NUMBER);
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(DON_NUMBER).then(done).catch(()=>fallbackCopyDon(done));
+ }else fallbackCopyDon(done);
+}
+function fallbackCopyDon(done){
+ try{
+  const t=document.createElement('textarea');t.value=DON_NUMBER;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';
+  document.body.appendChild(t);t.select();
+  if(document.execCommand('copy')){done()}else{alert('Numéro Mobile Money : '+DON_NUMBER)}
+  document.body.removeChild(t);
+ }catch(e){alert('Numéro Mobile Money : '+DON_NUMBER)}
 }
 
 const CHAT_HISTORY_KEY='mon-cycle-chat-history-v2';

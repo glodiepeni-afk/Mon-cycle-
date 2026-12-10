@@ -174,7 +174,7 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
 </style>
 </head>
 <body>
-<div class="lock-screen" id="lockScreen"><div class="lock-card"><div style="font-size:42px">🔒</div><h2>Mon Cycle est verrouillé</h2><p class="muted">Saisis ton code PIN pour accéder à tes informations.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"><button class="btn" style="width:100%" onclick="unlockApp()">Déverrouiller</button><p id="unlockError" class="muted" role="alert"></p></div></div>
+<div class="lock-screen" id="lockScreen"><div class="lock-card"><div style="font-size:42px">🔒</div><h2>Mon Cycle est verrouillé</h2><p class="muted">Saisis ton code PIN pour accéder à tes informations.</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"><button class="btn" style="width:100%" onclick="unlockApp()">Déverrouiller</button><p id="unlockError" class="muted" role="alert"></p><button class="btn ghost" style="width:100%;margin-top:8px" onclick="resetAppPin()">Code oublié ? Réinitialiser le PIN</button></div></div>
 <header><div class="top"><div><div class="brand">🌸 Mon Cycle</div><div class="sub">Mieux comprendre son corps, à son rythme.</div></div><div class="avatar" role="button" tabindex="0" title="Mon compte" onclick="show('profile')" style="cursor:pointer">♡</div></div></header>
 <main>
 <section id="home" class="view active">
@@ -228,6 +228,7 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
   <div id="diaryPinConfirmWrap"><label for="diaryPinConfirm">Confirmer le code</label><input id="diaryPinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="Répète le code" style="text-align:center;letter-spacing:7px;max-width:260px"></div>
   <button class="btn" style="width:100%;max-width:280px" onclick="diaryUnlock()" id="diaryUnlockBtn">Créer mon code et ouvrir</button>
   <p id="diaryError" class="muted" role="alert"></p>
+  <button class="btn ghost" style="width:100%;max-width:280px;margin-top:6px" onclick="resetDiaryCode()">Code oublié ? Réinitialiser le journal intime</button>
  </div>
  <div id="diaryEditor" class="diary-editor">
   <div class="row"><h2>Ma nouvelle page ✍️</h2><button class="btn ghost" onclick="diaryLock()">Verrouiller</button></div>
@@ -250,6 +251,7 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
  <div id="encPinConfirmWrap"><label for="encPinConfirm">Confirmer le code</label><input id="encPinConfirm" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Répète le code" style="text-align:center;letter-spacing:7px;max-width:260px"></div>
  <button class="btn" id="encUnlockBtn" style="width:100%;max-width:280px" onclick="encUnlock()">Créer mon code et ouvrir</button>
  <p id="encError" class="muted" role="alert"></p>
+ <button class="btn ghost" style="width:100%;max-width:280px;margin-top:6px" onclick="resetEncCode()">Code oublié ? Réinitialiser l’espace privé</button>
 </div>
 <div id="encEditor" style="display:none">
  <div class="card">
@@ -310,6 +312,7 @@ body.conversation-open{overflow:hidden;overscroll-behavior:none}
   <label>Code PIN (4 à 8 chiffres) — masque l’écran, ne chiffre pas les données.</label>
   <input id="pinInput" inputmode="numeric" maxlength="8" placeholder="Code PIN">
   <div class="row"><button class="btn secondary" onclick="setPin()">Enregistrer</button><button class="btn ghost" onclick="removePin()">Désactiver</button></div>
+  <button class="btn ghost" style="width:100%;margin-top:8px" onclick="resetAppPin()">Code oublié ? Réinitialiser le PIN</button>
  </div>
  <div class="tile"><h3>💾 Mes données</h3>
   <p class="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p>
@@ -397,6 +400,41 @@ async function unlockApp(){let pin=$('unlockPin').value.trim(),stored=localStora
 async function setPin(){let p=$('pinInput').value.trim();if(!/^\d{4,8}$/.test(p)){alert('Le PIN doit contenir 4 à 8 chiffres.');return}try{if(localStorage.getItem(PINKEY)||localStorage.getItem(OLD_PINKEY)){let old=prompt('Saisis le code PIN actuel pour le modifier.');let stored=localStorage.getItem(PINKEY),legacy=localStorage.getItem(OLD_PINKEY),valid=stored?await hashPin(old||'')===stored:old===legacy;if(!valid){alert('Code actuel incorrect.');return}}localStorage.setItem(PINKEY,await hashPin(p));localStorage.removeItem(OLD_PINKEY);$('pinInput').value='';updatePinStatus();alert('Code PIN enregistré. Il masque l’application, mais ne chiffre pas les données.');}catch(e){alert(e.message)}}
 async function removePin(){let stored=localStorage.getItem(PINKEY),legacy=localStorage.getItem(OLD_PINKEY);if(!stored&&!legacy){alert('Aucun PIN configuré.');return}let old=prompt('Saisis le code PIN actuel.');let valid=stored?await hashPin(old||'')===stored:old===legacy;if(valid){localStorage.removeItem(PINKEY);localStorage.removeItem(OLD_PINKEY);updatePinStatus();alert('Verrouillage désactivé.');}else alert('Code incorrect.')}
 function updatePinStatus(){let on=false;try{on=!!(localStorage.getItem(PINKEY)||localStorage.getItem(OLD_PINKEY))}catch(e){}$('pinStatus').textContent=on?'Un code PIN est configuré sur cet appareil.':'Aucun code PIN configuré.'}
+function resetAppPin(){
+ let had=false;try{had=!!(localStorage.getItem(PINKEY)||localStorage.getItem(OLD_PINKEY))}catch(e){}
+ if(!had){alert('Aucun code PIN à réinitialiser.');return}
+ if(!confirm('Code PIN oublié ? La réinitialisation retire le verrouillage de l’application. Tes données de suivi (non chiffrées) sont conservées. Continuer ?'))return;
+ if(!confirm('Confirmer : retirer le code PIN maintenant ?'))return;
+ try{localStorage.removeItem(PINKEY);localStorage.removeItem(OLD_PINKEY)}catch(e){}
+ appUnlocked=true;
+ const ls=$('lockScreen');if(ls)ls.style.display='none';
+ document.querySelector('header').style.visibility='';
+ document.querySelector('main').style.visibility='';
+ document.querySelector('nav').style.visibility='';
+ $('unlockPin').value='';$('unlockError').textContent='';
+ updatePinStatus();
+ alert('Code PIN réinitialisé. Tu peux en créer un nouveau dans « Mon compte » → Verrouillage PIN.');
+}
+function resetDiaryCode(){
+ let has=false;try{has=!!localStorage.getItem(DIARY_KEY)}catch(e){}
+ if(!has){alert('Aucun code de journal intime à réinitialiser.');return}
+ if(!confirm('Code du journal intime oublié ? Sans l’ancien code, tes pages chiffrées ne peuvent PAS être récupérées : la réinitialisation les efface définitivement et permet de créer un nouveau code. Continuer ?'))return;
+ if(!confirm('Dernière confirmation : effacer définitivement le journal intime et son code ?'))return;
+ try{localStorage.removeItem(DIARY_KEY)}catch(e){}
+ window.__diaryMode=null;window.__diaryPinSession=null;diaryUnlocked=false;diaryPages=[];
+ diaryLock();
+ alert('Journal intime réinitialisé. Tu peux créer un nouveau code, mais les anciennes pages ont été effacées.');
+}
+function resetEncCode(){
+ let has=false;try{has=!!localStorage.getItem(ENC_KEY)}catch(e){}
+ if(!has){alert('Aucun code d’espace privé à réinitialiser.');return}
+ if(!confirm('Code de l’espace privé oublié ? Sans l’ancien code, les entrées chiffrées ne peuvent PAS être récupérées : la réinitialisation les efface définitivement et permet de créer un nouveau code. Continuer ?'))return;
+ if(!confirm('Dernière confirmation : effacer définitivement l’espace privé et son code ?'))return;
+ try{localStorage.removeItem(ENC_KEY)}catch(e){}
+ encUnlocked=false;encEntries=[];encPin=null;
+ encLock();
+ alert('Espace privé réinitialisé. Tu peux créer un nouveau code, mais les anciennes entrées ont été effacées.');
+}
 
 const CHAT_HISTORY_KEY='mon-cycle-chat-history-v2';
 function saveChatHistory(){
